@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Company Culture Map 2026 — Glassdoor vs Work-Life Balance for 49 Companies</title>
+    <meta name="description" content="Interactive scatter plot of 49 AI & tech companies mapped by Glassdoor rating vs work-life balance score. Explore culture data for Anthropic, OpenAI, Databricks, Stripe, and more.">
+    <meta property="og:title" content="AI Company Culture Map 2026">
+    <meta property="og:description" content="Interactive visualization: 49 AI companies mapped by Glassdoor rating vs work-life balance. Which companies actually deliver on culture?">
+    <meta property="og:type" content="website">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0d1117; color: #e6edf3; min-height: 100vh; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+        h1 { font-size: 2rem; margin-bottom: 8px; background: linear-gradient(135deg, #58a6ff, #3fb950); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .subtitle { color: #8b949e; font-size: 1.1rem; margin-bottom: 32px; line-height: 1.6; }
+        .subtitle a { color: #58a6ff; text-decoration: none; }
+        .subtitle a:hover { text-decoration: underline; }
+        .chart-container { position: relative; background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 24px; margin-bottom: 32px; overflow: hidden; }
+        .chart { position: relative; width: 100%; height: 600px; }
+        .axis-label { position: absolute; color: #8b949e; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+        .x-label { bottom: -24px; left: 50%; transform: translateX(-50%); }
+        .y-label { top: 50%; left: -40px; transform: rotate(-90deg) translateX(-50%); transform-origin: left center; white-space: nowrap; }
+        .grid-line { position: absolute; background: #21262d; }
+        .grid-line.h { width: 100%; height: 1px; }
+        .grid-line.v { height: 100%; width: 1px; }
+        .tick { position: absolute; color: #484f58; font-size: 11px; }
+        .dot { position: absolute; width: 12px; height: 12px; border-radius: 50%; cursor: pointer; transition: all 0.2s; transform: translate(-50%, -50%); z-index: 2; }
+        .dot:hover { transform: translate(-50%, -50%) scale(2); z-index: 10; }
+        .dot.green { background: #3fb950; box-shadow: 0 0 8px rgba(63,185,80,0.3); }
+        .dot.yellow { background: #d29922; box-shadow: 0 0 8px rgba(210,153,34,0.3); }
+        .dot.red { background: #f85149; box-shadow: 0 0 8px rgba(248,81,73,0.3); }
+        .tooltip { position: fixed; background: #1c2128; border: 1px solid #30363d; border-radius: 8px; padding: 14px 18px; font-size: 13px; pointer-events: none; z-index: 100; box-shadow: 0 8px 24px rgba(0,0,0,0.4); max-width: 300px; display: none; }
+        .tooltip .tt-name { font-size: 15px; font-weight: 700; color: #e6edf3; margin-bottom: 6px; }
+        .tooltip .tt-row { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 3px; color: #8b949e; }
+        .tooltip .tt-val { color: #e6edf3; font-weight: 600; }
+        .tooltip .tt-values { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px; }
+        .tooltip .tt-tag { background: #21262d; border: 1px solid #30363d; border-radius: 4px; padding: 2px 6px; font-size: 10px; color: #8b949e; }
+        .quadrant-label { position: absolute; font-size: 11px; color: #30363d; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; z-index: 1; }
+        .legend { display: flex; gap: 24px; justify-content: center; margin-bottom: 24px; flex-wrap: wrap; }
+        .legend-item { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #8b949e; }
+        .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px; }
+        .stat-card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 20px; text-align: center; }
+        .stat-num { font-size: 2rem; font-weight: 700; color: #58a6ff; }
+        .stat-label { font-size: 12px; color: #8b949e; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 4px; }
+        .table-section { margin-top: 40px; }
+        .table-section h2 { font-size: 1.3rem; margin-bottom: 16px; color: #e6edf3; }
+        table { width: 100%; border-collapse: collapse; background: #161b22; border-radius: 8px; overflow: hidden; }
+        th { background: #21262d; padding: 12px 16px; text-align: left; font-size: 12px; color: #8b949e; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid #30363d; }
+        td { padding: 10px 16px; border-bottom: 1px solid #21262d; font-size: 13px; }
+        td a { color: #58a6ff; text-decoration: none; }
+        td a:hover { text-decoration: underline; }
+        tr:hover td { background: #1c2128; }
+        .footer { margin-top: 48px; padding-top: 24px; border-top: 1px solid #21262d; text-align: center; color: #484f58; font-size: 13px; }
+        .footer a { color: #58a6ff; text-decoration: none; }
+        .cta { display: inline-block; background: linear-gradient(135deg, #238636, #2ea043); color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 15px; margin-top: 16px; transition: opacity 0.2s; }
+        .cta:hover { opacity: 0.9; }
+        .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+        .filter-btn { background: #21262d; border: 1px solid #30363d; border-radius: 6px; padding: 6px 12px; color: #8b949e; font-size: 12px; cursor: pointer; transition: all 0.2s; }
+        .filter-btn:hover, .filter-btn.active { background: #30363d; color: #e6edf3; border-color: #58a6ff; }
+        @media (max-width: 768px) { .chart { height: 400px; } h1 { font-size: 1.4rem; } .stats { grid-template-columns: repeat(2, 1fr); } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI Company Culture Map 2026</h1>
+        <p class="subtitle">
+            49 AI & tech companies plotted by Glassdoor rating vs work-life balance score.
+            Data sourced from Glassdoor reviews and company profiles at <a href="https://jobsbyculture.com/directory">JobsByCulture</a>.
+        </p>
+
+        <div class="stats">
+            <div class="stat-card"><div class="stat-num">49</div><div class="stat-label">Companies Profiled</div></div>
+            <div class="stat-card"><div class="stat-num">7,925</div><div class="stat-label">Live Job Openings</div></div>
+            <div class="stat-card"><div class="stat-num">4.15</div><div class="stat-label">Avg Glassdoor Rating</div></div>
+            <div class="stat-card"><div class="stat-num">3.81</div><div class="stat-label">Avg WLB Score</div></div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#3fb950"></div> High rating + High WLB</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#d29922"></div> Mixed signals</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#f85149"></div> Low rating or Low WLB</div>
+        </div>
+
+        <div class="filters">
+            <button class="filter-btn active" onclick="filterAll()">All</button>
+            <button class="filter-btn" onclick="filterValue('remote')">Remote</button>
+            <button class="filter-btn" onclick="filterValue('open-source')">Open Source</button>
+            <button class="filter-btn" onclick="filterValue('ship-fast')">Ship Fast</button>
+            <button class="filter-btn" onclick="filterValue('flat')">Flat Hierarchy</button>
+            <button class="filter-btn" onclick="filterValue('async')">Async</button>
+            <button class="filter-btn" onclick="filterValue('eng-driven')">Eng-Driven</button>
+        </div>
+
+        <div class="chart-container">
+            <div class="chart" id="chart"></div>
+        </div>
+
+        <div class="table-section">
+            <h2>Full Data Table</h2>
+            <div style="overflow-x:auto;">
+                <table id="dataTable">
+                    <thead>
+                        <tr>
+                            <th>Company</th>
+                            <th>Glassdoor</th>
+                            <th>WLB</th>
+                            <th>Size</th>
+                            <th>Open Roles</th>
+                            <th>Culture Values</th>
+                            <th>Profile</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div style="text-align:center; margin-top: 40px;">
+            <p style="color:#8b949e; margin-bottom: 12px;">Explore detailed culture profiles, employee reviews, and compare any two companies</p>
+            <a href="https://jobsbyculture.com/directory" class="cta">Browse All Companies →</a>
+            <br>
+            <a href="https://jobsbyculture.com/compare" class="cta" style="background:linear-gradient(135deg,#1f6feb,#388bfd); margin-top: 8px;">Compare Companies →</a>
+            <br>
+            <a href="https://jobsbyculture.com/jobs" class="cta" style="background:linear-gradient(135deg,#9e6a03,#d29922); margin-top: 8px;">Browse 7,925 Jobs →</a>
+        </div>
+
+        <div class="footer">
+            <p>Data updated March 2026. Sourced from Glassdoor reviews, company ATS APIs, and community feedback.</p>
+            <p style="margin-top:8px;">Built by <a href="https://jobsbyculture.com">JobsByCulture</a> — the culture-first job board for AI & tech.</p>
+            <p style="margin-top:8px;">
+                <a href="https://jobsbyculture.com/blog/grafana-labs-culture-comparison-2026">Grafana Culture Comparison</a> ·
+                <a href="https://jobsbyculture.com/blog/working-at-figma-2026">Working at Figma</a> ·
+                <a href="https://jobsbyculture.com/blog/working-at-anthropic-2026">Working at Anthropic</a>
+            </p>
+        </div>
+    </div>
+
+    <div class="tooltip" id="tooltip"></div>
+
+    <script>
+    const companies = [{"slug":"anthropic","name":"Anthropic","glassdoor":4.4,"wlb":3.7,"size":"Mid (~1,500)","values":["ethical-ai","learning","equity","social-impact","eng-driven","flat"],"jobs":447,"logo":"https://www.google.com/s2/favicons?domain=anthropic.comCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"huggingface","name":"Hugging Face","glassdoor":3.8,"wlb":4.1,"size":"Small (~400)","values":["open-source","flat","remote","flex-hours","transparent","many-hats","async"],"jobs":11,"logo":"https://www.google.com/s2/favicons?domain=huggingface.coCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"databricks","name":"Databricks","glassdoor":4.1,"wlb":3.9,"size":"Large (~7,000)","values":["eng-driven","learning","equity","diverse","product-impact"],"jobs":839,"logo":"https://www.google.com/s2/favicons?domain=databricks.comCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"cohere","name":"Cohere","glassdoor":2.9,"wlb":3.5,"size":"Small (~500)","values":["learning","eng-driven","many-hats"],"jobs":125,"logo":"https://www.google.com/s2/favicons?domain=cohere.comCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"mistral","name":"Mistral AI","glassdoor":4,"wlb":3.6,"size":"Small (~100)","values":["ship-fast","eng-driven","flat","many-hats","open-source"],"jobs":143,"logo":"https://www.google.com/s2/favicons?domain=mistral.aiCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"hubspot","name":"HubSpot","glassdoor":4.3,"wlb":4.1,"size":"Large (~8,000)","values":["diverse","learning","wlb","transparent","flex-hours","psych-safety"],"jobs":274,"logo":"https://www.google.com/s2/favicons?domain=hubspot.comCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"vercel","name":"Vercel","glassdoor":3.9,"wlb":3.4,"size":"Mid (~600)","values":["ship-fast","eng-driven","remote","product-impact","open-source"],"jobs":78,"logo":"https://www.google.com/s2/favicons?domain=vercel.comCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"stripe","name":"Stripe","glassdoor":4,"wlb":3.6,"size":"Large (~8,000)","values":["eng-driven","learning","equity","product-impact","transparent"],"jobs":509,"logo":"https://www.google.com/s2/favicons?domain=stripe.comCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"perplexity","name":"Perplexity AI","glassdoor":4.7,"wlb":3.3,"size":"Mid (~500)","values":["ship-fast","eng-driven","product-impact","equity","learning"],"jobs":78,"logo":"https://www.google.com/s2/favicons?domain=perplexity.aiCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"together","name":"Together AI","glassdoor":4.1,"wlb":3.8,"size":"Small (~150)","values":["open-source","eng-driven","learning","flat","many-hats"],"jobs":46,"logo":"https://www.google.com/s2/favicons?domain=together.aiCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"cursor","name":"Cursor (Anysphere)","glassdoor":4,"wlb":3.5,"size":"Small (~50)","values":["ship-fast","eng-driven","product-impact","flat","many-hats"],"jobs":63,"logo":"https://www.google.com/s2/favicons?domain=cursor.comCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"linear","name":"Linear","glassdoor":4.6,"wlb":4.4,"size":"Small (~80)","values":["deep-work","remote","async","eng-driven","product-impact","wlb"],"jobs":19,"logo":"https://www.google.com/s2/favicons?domain=linear.appCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"scale","name":"Scale AI","glassdoor":3.5,"wlb":2.7,"size":"Large (~1,200)","values":["eng-driven","product-impact","learning","ship-fast"],"jobs":174,"logo":"https://www.google.com/s2/favicons?domain=scale.comCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"coreweave","name":"CoreWeave","glassdoor":3.6,"wlb":3.2,"size":"Large (~1,800)","values":["eng-driven","ship-fast","equity","many-hats"],"jobs":266,"logo":"https://www.google.com/s2/favicons?domain=coreweave.comCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"runway","name":"Runway","glassdoor":4.5,"wlb":4,"size":"Mid (~420)","values":["eng-driven","product-impact","remote","learning","ship-fast"],"jobs":35,"logo":"https://www.google.com/s2/favicons?domain=runwayml.comCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"vast","name":"Vast AI","glassdoor":5,"wlb":4.5,"size":"Small (~30)","values":["eng-driven","ship-fast","flat","many-hats","equity"],"jobs":10,"logo":"https://www.google.com/s2/favicons?domain=vast.aiCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"apollo","name":"Apollo.io","glassdoor":4,"wlb":3.6,"size":"Large (~800)","values":["ship-fast","eng-driven","remote","product-impact","learning"],"jobs":49,"logo":"https://www.google.com/s2/favicons?domain=apollo.ioCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"airbnb","name":"Airbnb","glassdoor":4.1,"wlb":4,"size":"Large (~7,300)","values":["remote","wlb","diverse","open-source","equity"],"jobs":256,"logo":"https://www.google.com/s2/favicons?domain=airbnb.comCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"figma","name":"Figma","glassdoor":3.7,"wlb":3.1,"size":"Large (~2,800)","values":["eng-driven","ship-fast","learning","product-impact","deep-work"],"jobs":152,"logo":"https://www.google.com/s2/favicons?domain=figma.comCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"elevenlabs","name":"ElevenLabs","glassdoor":4.2,"wlb":3.6,"size":"Mid (~600)","values":["ship-fast","remote","eng-driven","product-impact","learning","ethical-ai"],"jobs":94,"logo":"https://www.google.com/s2/favicons?domain=elevenlabs.ioCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"pinecone","name":"Pinecone","glassdoor":4.2,"wlb":4.3,"size":"Small (~130)","values":["remote","flex-hours","diverse","learning","product-impact","eng-driven"],"jobs":9,"logo":"https://www.google.com/s2/favicons?domain=pinecone.ioCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"modal","name":"Modal","glassdoor":4,"wlb":3.8,"size":"Small (~110)","values":["eng-driven","ship-fast","deep-work","open-source","product-impact","many-hats"],"jobs":27,"logo":"https://www.google.com/s2/favicons?domain=modal.comCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"ramp","name":"Ramp","glassdoor":4.2,"wlb":3.5,"size":"Large (~1,000+)","values":["ship-fast","product-impact","eng-driven","transparent","equity","learning"],"jobs":135,"logo":"https://www.google.com/s2/favicons?domain=ramp.comCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"weaviate","name":"Weaviate","glassdoor":4.3,"wlb":4.2,"size":"Small (~110)","values":["remote","async","flat","open-source","wlb","diverse","psych-safety"],"jobs":5,"logo":"https://www.google.com/s2/favicons?domain=weaviate.ioCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"openai","name":"OpenAI","glassdoor":4.5,"wlb":3.6,"size":"Large (~3,500)","values":["eng-driven","ship-fast","learning","ethical-ai","product-impact","equity"],"jobs":660,"logo":"https://www.google.com/s2/favicons?domain=openai.comCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"deepmind","name":"Google DeepMind","glassdoor":4.2,"wlb":4,"size":"Large (~7,000)","values":["deep-work","learning","eng-driven","diverse","ethical-ai","equity","flex-hours"],"jobs":88,"logo":"https://www.google.com/s2/favicons?domain=deepmind.googleCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"notion","name":"Notion","glassdoor":4.4,"wlb":4.2,"size":"Mid (~800)","values":["product-impact","eng-driven","learning","transparent","diverse","equity"],"jobs":158,"logo":"https://www.google.com/s2/favicons?domain=notion.soCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"langchain","name":"LangChain","glassdoor":4.6,"wlb":4,"size":"Small (~230)","values":["open-source","eng-driven","ship-fast","remote","many-hats","product-impact","flat"],"jobs":95,"logo":"https://www.google.com/s2/favicons?domain=langchain.comCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"replit","name":"Replit","glassdoor":4,"wlb":3.9,"size":"Small (~200)","values":["ship-fast","remote","many-hats","product-impact","eng-driven","open-source","social-impact"],"jobs":76,"logo":"https://www.google.com/s2/favicons?domain=replit.comCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"posthog","name":"PostHog","glassdoor":4.3,"wlb":4.5,"size":"Small (~170)","values":["open-source","transparent","async","remote","flat","many-hats"],"jobs":15,"logo":"https://www.google.com/s2/favicons?domain=posthog.comCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"supabase","name":"Supabase","glassdoor":4.8,"wlb":3,"size":"Small (~250)","values":["open-source","remote","eng-driven","ship-fast","flat","async"],"jobs":37,"logo":"https://www.google.com/s2/favicons?domain=supabase.comCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"tailscale","name":"Tailscale","glassdoor":4.4,"wlb":4.5,"size":"Small (~290)","values":["remote","wlb","equity","eng-driven","diverse","transparent"],"jobs":44,"logo":"https://www.google.com/s2/favicons?domain=tailscale.comCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"suno","name":"Suno","glassdoor":4.2,"wlb":3.8,"size":"Small (~200)","values":["ship-fast","eng-driven","product-impact","many-hats","learning"],"jobs":40,"logo":"https://www.google.com/s2/favicons?domain=suno.comCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"pylon","name":"Pylon","glassdoor":3,"wlb":4,"size":"Small (~70)","values":["ship-fast","eng-driven","flat","many-hats","product-impact"],"jobs":30,"logo":"https://www.google.com/s2/favicons?domain=usepylon.comCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"incidentio","name":"incident.io","glassdoor":4.5,"wlb":4.1,"size":"Small (~140)","values":["transparent","psych-safety","ship-fast","learning","eng-driven","flat"],"jobs":27,"logo":"https://www.google.com/s2/favicons?domain=incident.ioCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"grafanalabs","name":"Grafana Labs","glassdoor":4.1,"wlb":4.3,"size":"Large (~1,700)","values":["remote","open-source","eng-driven","transparent","wlb","learning"],"jobs":129,"logo":"https://www.google.com/s2/favicons?domain=grafana.comCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"plaid","name":"Plaid","glassdoor":4.6,"wlb":4.2,"size":"Mid (~800)","values":["eng-driven","transparent","learning","product-impact","psych-safety","diverse"],"jobs":100,"logo":"https://www.google.com/s2/favicons?domain=plaid.comCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"mercury","name":"Mercury","glassdoor":4.3,"wlb":3.8,"size":"Large (~1,300)","values":["product-impact","eng-driven","ship-fast","learning","equity","many-hats"],"jobs":53,"logo":"https://www.google.com/s2/favicons?domain=mercury.comCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"airtable","name":"Airtable","glassdoor":4.1,"wlb":4,"size":"Mid (~900)","values":["product-impact","eng-driven","learning","diverse","flat","remote"],"jobs":55,"logo":"https://www.google.com/s2/favicons?domain=airtable.comCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"brex","name":"Brex","glassdoor":4,"wlb":3.9,"size":"Large (~1,600)","values":["ship-fast","eng-driven","product-impact","learning","transparent","remote"],"jobs":243,"logo":"https://www.google.com/s2/favicons?domain=brex.comCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"datadog","name":"Datadog","glassdoor":4.2,"wlb":3.8,"size":"Large (~6,000)","values":["eng-driven","ship-fast","learning","product-impact","equity"],"jobs":464,"logo":"https://www.google.com/s2/favicons?domain=datadoghq.comCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"cloudflare","name":"Cloudflare","glassdoor":3.9,"wlb":3.7,"size":"Large (~4,000)","values":["eng-driven","ship-fast","product-impact","learning","transparent"],"jobs":525,"logo":"https://www.google.com/s2/favicons?domain=cloudflare.comCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"crusoe","name":"Crusoe","glassdoor":4.3,"wlb":3.5,"size":"Mid (~800)","values":["ship-fast","ethical-ai","social-impact","many-hats","eng-driven","equity"],"jobs":331,"logo":"https://www.google.com/s2/favicons?domain=crusoe.aiCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"baseten","name":"Baseten","glassdoor":4.3,"wlb":3.5,"size":"Small (~100)","values":["eng-driven","ship-fast","many-hats","product-impact","flat"],"jobs":48,"logo":"https://www.google.com/s2/favicons?domain=baseten.coCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"fireworksai","name":"Fireworks AI","glassdoor":4.2,"wlb":3.3,"size":"Small (~100)","values":["eng-driven","ship-fast","many-hats","deep-work","learning"],"jobs":30,"logo":"https://www.google.com/s2/favicons?domain=fireworks.aiCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"synthesia","name":"Synthesia","glassdoor":4.4,"wlb":4.2,"size":"Mid (~660)","values":["ship-fast","learning","flat","product-impact","eng-driven","many-hats"],"jobs":71,"logo":"https://www.google.com/s2/favicons?domain=synthesia.ioCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"samsara","name":"Samsara","glassdoor":4,"wlb":3.9,"size":"Large (~5,200)","values":["product-impact","learning","ship-fast","equity"],"jobs":403,"logo":"https://www.google.com/s2/favicons?domain=samsara.comCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"glean","name":"Glean","glassdoor":4.2,"wlb":3.8,"size":"Large (~1,475)","values":["eng-driven","learning","product-impact","ship-fast","transparent"],"jobs":196,"logo":"https://www.google.com/s2/favicons?domain=glean.comCOMPANY_DATA_PLACEHOLDERsz=128"},{"slug":"vanta","name":"Vanta","glassdoor":3.8,"wlb":3.3,"size":"Large (~1,400)","values":["product-impact","ship-fast","equity"],"jobs":169,"logo":"https://www.google.com/s2/favicons?domain=vanta.comCOMPANY_DATA_PLACEHOLDERsz=128"}];
+
+    const VALUE_NAMES = {
+        'wlb': 'Work-Life Balance', 'remote': 'Remote', 'flex-hours': 'Flex Hours', 'async': 'Async',
+        'deep-work': 'Deep Work', 'transparent': 'Transparent', 'flat': 'Flat Hierarchy',
+        'diverse': 'Diverse', 'psych-safety': 'Psych Safety', 'eng-driven': 'Eng-Driven',
+        'ship-fast': 'Ship Fast', 'open-source': 'Open Source', 'learning': 'Learning',
+        'equity': 'Strong Equity', 'product-impact': 'Product Impact', 'many-hats': 'Many Hats',
+        'ethical-ai': 'Ethical AI', 'social-impact': 'Social Impact'
+    };
+
+    const chart = document.getElementById('chart');
+    const tooltip = document.getElementById('tooltip');
+    let activeFilter = null;
+
+    // Chart boundaries
+    const minGD = 2.5, maxGD = 5.2, minWLB = 2.3, maxWLB = 4.8;
+    const padL = 40, padR = 20, padT = 20, padB = 40;
+
+    function toX(gd) { return padL + ((gd - minGD) / (maxGD - minGD)) * (chart.clientWidth - padL - padR); }
+    function toY(wlb) { return chart.clientHeight - padB - ((wlb - minWLB) / (maxWLB - minWLB)) * (chart.clientHeight - padT - padB); }
+
+    function getColor(gd, wlb) {
+        if (gd >= 4.2 && wlb >= 4.0) return 'green';
+        if (gd < 3.7 || wlb < 3.2) return 'red';
+        return 'yellow';
+    }
+
+    function drawChart() {
+        chart.innerHTML = '';
+
+        // Grid lines
+        for (let g = 3.0; g <= 5.0; g += 0.5) {
+            const x = toX(g);
+            chart.innerHTML += `<div class="grid-line v" style="left:${x}px"></div>`;
+            chart.innerHTML += `<div class="tick" style="bottom:4px;left:${x}px;transform:translateX(-50%)">${g.toFixed(1)}</div>`;
+        }
+        for (let w = 2.5; w <= 4.5; w += 0.5) {
+            const y = toY(w);
+            chart.innerHTML += `<div class="grid-line h" style="top:${y}px"></div>`;
+            chart.innerHTML += `<div class="tick" style="top:${y - 7}px;left:2px">${w.toFixed(1)}</div>`;
+        }
+
+        // Axis labels
+        chart.innerHTML += `<div class="axis-label x-label">Glassdoor Rating →</div>`;
+        chart.innerHTML += `<div class="axis-label y-label">Work-Life Balance →</div>`;
+
+        // Quadrant labels
+        const cx = toX((minGD + maxGD) / 2), cy = toY((minWLB + maxWLB) / 2);
+        chart.innerHTML += `<div class="quadrant-label" style="right:${padR + 20}px;top:${padT + 10}px">High rating · High WLB</div>`;
+        chart.innerHTML += `<div class="quadrant-label" style="left:${padL + 10}px;bottom:${padB + 10}px">Lower rating · Lower WLB</div>`;
+
+        // Dots
+        companies.forEach((c, i) => {
+            const x = toX(c.glassdoor);
+            const y = toY(c.wlb);
+            const color = getColor(c.glassdoor, c.wlb);
+            const opacity = activeFilter ? (c.values.includes(activeFilter) ? 1 : 0.1) : 1;
+            const size = Math.max(8, Math.min(20, c.jobs / 40 + 8));
+
+            const dot = document.createElement('div');
+            dot.className = `dot ${color}`;
+            dot.style.cssText = `left:${x}px;top:${y}px;width:${size}px;height:${size}px;opacity:${opacity}`;
+            dot.setAttribute('data-idx', i);
+
+            dot.addEventListener('mouseenter', (e) => {
+                const tt = document.getElementById('tooltip');
+                tt.innerHTML = `
+                    <div class="tt-name">${c.name}</div>
+                    <div class="tt-row"><span>Glassdoor</span><span class="tt-val">${c.glassdoor}/5</span></div>
+                    <div class="tt-row"><span>Work-Life Balance</span><span class="tt-val">${c.wlb}/5</span></div>
+                    <div class="tt-row"><span>Size</span><span class="tt-val">${c.size}</span></div>
+                    <div class="tt-row"><span>Open Roles</span><span class="tt-val">${c.jobs}</span></div>
+                    <div class="tt-values">${c.values.map(v => `<span class="tt-tag">${VALUE_NAMES[v] || v}</span>`).join('')}</div>
+                `;
+                tt.style.display = 'block';
+                tt.style.left = Math.min(e.clientX + 16, window.innerWidth - 320) + 'px';
+                tt.style.top = (e.clientY - 10) + 'px';
+            });
+            dot.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
+            dot.addEventListener('click', () => {
+                window.open('https://jobsbyculture.com/companies/' + c.slug, '_blank');
+            });
+
+            chart.appendChild(dot);
+        });
+    }
+
+    function filterAll() {
+        activeFilter = null;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        document.querySelector('.filter-btn').classList.add('active');
+        drawChart();
+    }
+
+    function filterValue(val) {
+        activeFilter = val;
+        document.querySelectorAll('.filter-btn').forEach(b => {
+            b.classList.toggle('active', b.textContent.toLowerCase().replace(/[- ]/g, '') === val.replace(/-/g, '') || b.onclick?.toString().includes(val));
+        });
+        // Simpler: just set active on the clicked one
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        event.target.classList.add('active');
+        drawChart();
+    }
+
+    // Build table
+    const tbody = document.getElementById('tableBody');
+    companies.sort((a, b) => b.glassdoor - a.glassdoor).forEach(c => {
+        tbody.innerHTML += `<tr>
+            <td><strong>${c.name}</strong></td>
+            <td>${c.glassdoor}</td>
+            <td>${c.wlb}</td>
+            <td>${c.size}</td>
+            <td>${c.jobs}</td>
+            <td>${c.values.slice(0, 4).map(v => VALUE_NAMES[v] || v).join(', ')}</td>
+            <td><a href="https://jobsbyculture.com/companies/${c.slug}" target="_blank">View Profile →</a></td>
+        </tr>`;
+    });
+
+    drawChart();
+    window.addEventListener('resize', drawChart);
+    </script>
+</body>
+</html>
